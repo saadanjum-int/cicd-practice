@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+
+function App() {
+  const [todos, setTodos] = useState([])
+  const [title, setTitle] = useState('')
+  const [error, setError] = useState('')
+
+  const load = async () => {
+    const res = await fetch('/api/todos')
+    if (!res.ok) throw new Error('Could not load todos')
+    setTodos(await res.json())
+  }
+
+  useEffect(() => {
+    load().catch((e) => setError(e.message))
+  }, [])
+
+  const add = async (event) => {
+    event.preventDefault()
+    try {
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title }),
+      })
+      if (!res.ok) throw new Error('Could not add todo')
+      setTitle('')
+      setError('')
+      await load()
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  return (
+    <main>
+      <h1>Todos</h1>
+      <form onSubmit={add}>
+        <label>
+          New todo <input value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </label>
+        <button>Add</button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id}>{t.title}</li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+
+createRoot(document.getElementById('root')).render(<App />)

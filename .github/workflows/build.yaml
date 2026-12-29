@@ -1,0 +1,59 @@
+# CD: "ship it". Runs only when a tag such as stage-0.1.0 or live-0.1.0 is pushed.
+name: Build and Push
+
+on:
+  push:
+    tags:
+      - stage-*
+      - live-*
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+
+jobs:
+  extract-environment:
+    name: Extract Environment
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.env.outputs.environment }}
+    steps:
+      - id: env # stage-0.1.0 -> stage
+        run: echo "environment=${GITHUB_REF_NAME%%-*}" >> "$GITHUB_OUTPUT"
+
+  # YOUR TURN (exercise 4): nothing here runs the tests, so a broken app can still ship. Fix that.
+  build-image:
+    name: Build Image
+    needs: extract-environment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Login to registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          severity: HIGH,CRITICAL
+          exit-code: "0" # 0 = report only, 1 = stop the release
+      - name: Push image
+        run: docker push "$IMAGE"
+      - name: Notify deploy tool (pretend)
+        env:
+          ENVIRONMENT: ${{ needs.extract-environment.outputs.environment }}
+        run: echo "A real pipeline would now tell ArgoCD to run $IMAGE on $ENVIRONMENT" | tee -a "$GITHUB_STEP_SUMMARY"
+      # YOUR TURN (exercise 5): start the image here and check /health. That is a smoke test.
