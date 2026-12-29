@@ -25,7 +25,3 @@ Run the tests: `cd backend && .venv/bin/python -m pytest`
 - **CD** (`.github/workflows/build.yaml`): push a tag -> work out the environment -> build image -> security scan -> push image -> notify deploy tool (pretend)
 
 Release: `git tag stage-0.2.0 && git push origin stage-0.2.0`
-
-## Your part: the tests
-
-The app code is finished. Open `backend/test_main.py`, read the example, then write the tests listed under it.
