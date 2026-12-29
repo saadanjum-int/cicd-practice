@@ -24,7 +24,7 @@ jobs:
       - id: env # stage-0.1.0 -> stage
         run: echo "environment=${GITHUB_REF_NAME%%-*}" >> "$GITHUB_OUTPUT"
 
-  # YOUR TURN (exercise 4): nothing here runs the tests, so a broken app can still ship. Fix that.
+  # Gap to close later: nothing here runs the tests, so a broken app can still ship.
   build-image:
     name: Build Image
     needs: extract-environment
@@ -56,4 +56,4 @@ jobs:
         env:
           ENVIRONMENT: ${{ needs.extract-environment.outputs.environment }}
         run: echo "A real pipeline would now tell ArgoCD to run $IMAGE on $ENVIRONMENT" | tee -a "$GITHUB_STEP_SUMMARY"
-      # YOUR TURN (exercise 5): start the image here and check /health. That is a smoke test.
+      # Gap to close later: a smoke test that starts the image and checks /health.

@@ -26,10 +26,6 @@ Run the tests: `cd backend && .venv/bin/python -m pytest`
 
 Release: `git tag stage-0.2.0 && git push origin stage-0.2.0`
 
-## Exercises
+## Your part: the tests
 
-1. On a new branch, break `add_todo` in `backend/main.py`, open a pull request and watch CI go red. Then fix it.
-2. Write the missing test in `backend/test_main.py`.
-3. In the repo settings, stop pull requests from merging while CI is red.
-4. Make `build.yaml` run the tests before it builds the image.
-5. Add a smoke test at the end of `build.yaml`.
+The app code is finished. Open `backend/test_main.py`, read the example, then write the tests listed under it.

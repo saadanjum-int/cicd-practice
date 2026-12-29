@@ -1,11 +1,13 @@
+from itertools import count
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 app = FastAPI()
-todos = []  # ponytail: lives in memory, resets on restart. Add a database if data must survive.
+todos = {}  # ponytail: lives in memory, resets on restart. Add a database if data must survive.
+next_id = count(1)
 
 
 class NewTodo(BaseModel):
@@ -19,14 +21,28 @@ def health():
 
 @app.get("/api/todos")
 def list_todos():
-    return todos
+    return list(todos.values())
 
 
 @app.post("/api/todos", status_code=201)
 def add_todo(todo: NewTodo):
-    item = {"id": len(todos) + 1, "title": todo.title}
-    todos.append(item)
+    item = {"id": next(next_id), "title": todo.title, "done": False}
+    todos[item["id"]] = item
     return item
+
+
+@app.post("/api/todos/{todo_id}/done")
+def mark_done(todo_id: int):
+    if todo_id not in todos:
+        raise HTTPException(404, "Todo not found")
+    todos[todo_id]["done"] = True
+    return todos[todo_id]
+
+
+@app.delete("/api/todos/{todo_id}", status_code=204)
+def delete_todo(todo_id: int):
+    if todos.pop(todo_id, None) is None:
+        raise HTTPException(404, "Todo not found")
 
 
 # In the Docker image the built React app sits in ./static. Locally, Vite serves it instead.
