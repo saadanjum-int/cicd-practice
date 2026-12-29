@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 app = FastAPI()
 todos = {}  # ponytail: lives in memory, resets on restart. Add a database if data must survive.
@@ -11,6 +11,7 @@ next_id = count(1)
 
 
 class NewTodo(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(min_length=1)
 
 
